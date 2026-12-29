@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>浩比的深海生日大冒險 - Chapter 1</title>
+  <title>嘟嘟的深海生日大冒險 - Chapter 1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -855,7 +855,6 @@
           <div class="center-preloader-fill" id="center-preloader-fill"></div>
         </div>
         <p class="center-preloader-sub" id="center-preloader-sub">正在載入圖片與音樂資源...</p>
-        <button class="btn-primary hidden" id="center-preloader-start-btn" style="margin-top:14px;width:100%;" onclick="handlePreloaderStartClick()">出發冒險！</button>
       </div>
     </div>
 
@@ -864,7 +863,7 @@
         <div class="title-badge">
           <div class="shell-icon">🐚</div>
           <div class="title-text">
-            <h1 id="game-title">浩比的生日大冒險</h1>
+            <h1 id="game-title">嘟嘟的生日大冒險</h1>
             <p id="chapter-sub">序章 · 海面出發</p>
           </div>
         </div>
@@ -887,7 +886,7 @@
           <canvas id="portrait-canvas" width="64" height="64"></canvas>
         </div>
         <div class="dialogue-content">
-          <span id="dialogue-text">浩比～我們先划 SUP 到海中央，等等一起去海底探險吧！</span>
+          <span id="dialogue-text">嘟嘟～我們先划 SUP 到海中央，等等一起去海底探險吧！</span>
           <span class="next-triangle">▼</span>
         </div>
       </div>
@@ -908,9 +907,9 @@
 
   <script>
     const CONFIG = {
-      heroName: "浩比",
+      heroName: "嘟嘟",
       gift1Name: "貓貓蟲吊飾",
-      gift1Desc: "成功在貝殼商店收集 6 顆珍珠！恭喜獲得超可愛的【貓貓蟲吊飾】～快去跟袁長老大領取吧！",
+      gift1Desc: "成功在貝殼商店收集 6 顆珍珠！恭喜獲得超可愛的【貓貓蟲吊飾】～",
       gift2Name: "生日蛋糕"
     };
 
@@ -1036,35 +1035,16 @@
     let gameBootStarted = false;
     let bootFallbackTimer = null;
 
-    let assetsReadyForStart = false;
-
     function updateCenterPreloaderUI(pct) {
       const pctEl = document.getElementById("center-preloader-pct");
       const fillEl = document.getElementById("center-preloader-fill");
       const subEl = document.getElementById("center-preloader-sub");
-      const startBtn = document.getElementById("center-preloader-start-btn");
       if (pctEl) pctEl.textContent = `${pct}%`;
       if (fillEl) fillEl.style.width = `${pct}%`;
       if (subEl) {
         subEl.textContent = pct >= 100
-          ? "資源準備完成！點擊下方按鈕開啟音效並開始"
+          ? "資源準備完成，即將開始冒險！"
           : `正在載入圖片與音樂資源（${Math.min(assetLoadDone, assetLoadTotal)} / ${assetLoadTotal}）`;
-      }
-      if (pct >= 100 && startBtn) {
-        startBtn.classList.remove("hidden");
-      }
-    }
-
-    function handlePreloaderStartClick() {
-      const ctx = ensureSfxContext();
-      if (ctx && ctx.state === "suspended") {
-        ctx.resume().then(() => {
-          launchGameAfterPreload();
-        }).catch(() => {
-          launchGameAfterPreload();
-        });
-      } else {
-        launchGameAfterPreload();
       }
     }
 
@@ -1101,12 +1081,8 @@
         document.getElementById("bottom-controls").classList.add("intro-hidden");
         document.getElementById("dialogue-box").classList.add("hidden");
         const ctx = ensureSfxContext();
-        if (ctx) {
-          if (ctx.state === "suspended") {
-            ctx.resume().then(() => ensureIntroOceanWaveSfx(0)).catch(() => {});
-          } else {
-            ensureIntroOceanWaveSfx(0);
-          }
+        if (ctx && ctx.state === "running") {
+          ensureIntroOceanWaveSfx(0);
         }
       }
       updateHUD();
@@ -1114,29 +1090,20 @@
     }
 
     function markAssetLoaded() {
-      if (gameBootStarted || assetsReadyForStart) return;
+      if (gameBootStarted) return;
       assetLoadDone++;
       if (assetLoadDone > assetLoadTotal) assetLoadDone = assetLoadTotal;
       const pct = Math.round((assetLoadDone / assetLoadTotal) * 100);
       updateCenterPreloaderUI(pct);
       if (assetLoadDone >= assetLoadTotal) {
-        assetsReadyForStart = true;
-        const ctx = ensureSfxContext();
-        if (ctx && ctx.state === "running") {
-          window.setTimeout(launchGameAfterPreload, 160);
-        }
+        window.setTimeout(launchGameAfterPreload, 160);
       }
     }
 
     function preloadAllMediaAssets() {
       updateCenterPreloaderUI(0);
       bootFallbackTimer = window.setTimeout(() => {
-        assetsReadyForStart = true;
-        updateCenterPreloaderUI(100);
-        const ctx = ensureSfxContext();
-        if (ctx && ctx.state === "running") {
-          launchGameAfterPreload();
-        }
+        launchGameAfterPreload();
       }, 12000);
       PRELOAD_IMAGE_PATHS.forEach((path) => {
         const img = new Image();
@@ -1296,7 +1263,7 @@
     });
 
     const introLines = [
-      { speaker: "黃色章魚", text: "浩比比~～你來啦！我是泡泡導遊！" },
+      { speaker: "黃色章魚", text: "嘟嘟～你來啦！我是泡泡導遊！" },
       { speaker: "黃色章魚", text: "要不要跟我一起去海底探險？一定很好玩ㄛ" }
     ];
     let introLineIndex = 0;
@@ -1815,7 +1782,7 @@
       } else if (state.stage === 3 && !state.stage3Done) {
         sub.textContent = "第 3 關 · 深海行程挑戰";
       } else {
-        sub.textContent = state.stage3Done ? "生日冒險完成 · 獲得最終神秘大禮" : "第 2 關完成 · 獲得幸福巧克力顆粒蛋糕";
+        sub.textContent = state.stage3Done ? "生日冒險完成 · 獲得最終神秘大禮" : "第 2 關完成 · 獲得巧克力布丁蛋糕";
       }
     }
 
@@ -2070,12 +2037,12 @@
     }
 
     const QUIZ_QUESTIONS = [
-      { q: "袁「不」具有下列哪個特質？", a: ["情商低", "聰明", "美麗"], correct: 0 },
+      { q: "袁不敢吃什麼食物？", a: ["生魚片", "芋頭", "香菜"], correct: 0 },
       { q: "如果可以一起去出國，第一站要去哪裡？", a: ["冰島", "日本", "西班牙"], correct: 1 },
-      { q: "哪一盆植物最晚來我們家？", a: ["綠巨人", "獨角獸", "骨碎補"], correct: 2 },
-      { q: "下列哪個不是我們家洗衣服要注意的事項？", a: ["深色淺色要分開", "將貼身衣物挑出來", "針織材質裝洗衣袋"], correct: 0 },
-      { q: "袁玩剪刀時頭布會出什麼？", a: ["石頭", "布", "剪刀"], correct: 2 },
-      { q: "明天生日適合做什麼？", a: ["跟鄭ㄐ蔚接吻", "跟袁長老大吵架", "睡覺一整天"], correct: 1 }
+      { q: "喪屍病毒爆發要去哪裡避難？", a: ["警察局", "量販店", "深山中"], correct: 2 },
+      { q: "如果我傳訊息跟你說要講一件事，你覺得是什麼？", a: ["單純無聊想聊天", "聽到八卦要分享", "我想找你出去玩"], correct: 0 },
+      { q: "玩剪刀石頭布時出什麼？", a: ["石頭", "布", "剪刀"], correct: 2 },
+      { q: "明天生日適合做什麼？", a: ["吃頓爽的再出門走走", "把沒做完的工作做完", "睡覺一整天"], correct: 1 }
     ];
     const INGREDIENTS = ["巧克力", "讚讚奶油", "布丁"];
 
@@ -2369,7 +2336,7 @@
       { q: "號碼牌到底是幾號？", a: ["134號", "17號", "我們沒有拿到號碼牌"], correct: 0 },
       { q: "唯李安在唱哪首歌？", a: ["如果可以", "還是會", "女孩"], correct: 2 },
       { q: "下列哪一項不是我們車的特徵？", a: ["坐墊沒破掉", "銀色的車", "來自嘎嘎車行"], correct: 1 },
-      { q: "郭靜文有憂鬱症，但是其實...?", a: ["我的女朋友比較正", "羅威妹妹比較正", "陽明高中都沒有地震"], correct: 1 }
+      { q: "郭靜文有憂鬱症，但是其實...?", a: ["我的女友比較正", "羅威妹妹比較正", "陽明高中都沒有地震"], correct: 1 }
     ];
     let thirdQuizIndex = 0;
     let thirdQuizCorrect = 0;
@@ -2420,7 +2387,7 @@
       const modal = document.getElementById("modal-backdrop");
       const content = document.getElementById("modal-content");
       modal.classList.remove("hidden");
-      content.innerHTML = `<h2>🫧 復活挑戰！</h2><p>答對 ${state.thirdQuizScore} 題，還差一點點！生日禮物保衛戰需要答對四題。對小章魚大喊「我愛你！」三次，就能復活並領取最後獎勵。</p><div style="display:flex;justify-content:center;align-items:center;gap:12px;margin:8px"><img src="./octopus.png" alt="小章魚" style="width:82px;height:82px;object-fit:contain;image-rendering:pixelated"><strong style="font-size:18px;color:#1f487e">${state.revivalCount}/3</strong></div><button class="btn-primary" onclick="shoutLove()">大聲說「我愛你！」</button>`;
+      content.innerHTML = `<h2>🫧 復活挑戰！</h2><p>答對 ${state.thirdQuizScore} 題，還差一點點！生日禮物保衛戰需要答對四題。大喊「生日快樂！」三次，就能復活並領取最後獎勵。</p><div style="display:flex;justify-content:center;align-items:center;gap:12px;margin:8px"><img src="./octopus.png" alt="小章魚" style="width:82px;height:82px;object-fit:contain;image-rendering:pixelated"><strong style="font-size:18px;color:#1f487e">${state.revivalCount}/3</strong></div><button class="btn-primary" onclick="shoutLove()">大聲說「生日快樂！」</button>`;
     }
 
     function shoutLove() {
@@ -2474,7 +2441,7 @@
       const modal = document.getElementById("modal-backdrop");
       const content = document.getElementById("modal-content");
       modal.classList.remove("hidden");
-      content.innerHTML = `<h2>深海生日禮物出現了！</h2><p>咦？好多泡泡，裡面藏著什麼呢？</p>${pixelPrizeBox()}<div class="final-gift-reward-copy"><h3>獲得最終大禮（不准不喜歡）！</h3><button class="btn-primary" onclick="claimFinalWallet()">收下禮物，拍下最後一張照片</button></div>`;
+      content.innerHTML = `<h2>深海生日禮物出現了！</h2><p>咦？好多泡泡，裡面藏著什麼呢？</p>${pixelPrizeBox()}<div class="final-gift-reward-copy"><h3>獲得最終大禮！</h3><button class="btn-primary" onclick="claimFinalWallet()">收下禮物，拍下最後一張照片</button></div>`;
     }
 
     function claimFinalWallet() {
@@ -2688,11 +2655,11 @@
             if (!navigator.canShare || navigator.canShare({ files: [file] })) {
               await navigator.share({
                 files: [file],
-                title: "浩比的深海生日冒險五格照片"
+                title: "嘟嘟的深海生日冒險五格照片"
               });
             } else {
               await navigator.share({
-                title: "浩比的深海生日冒險五格照片",
+                title: "嘟嘟的深海生日冒險五格照片",
                 url: previewUrl
               });
             }
